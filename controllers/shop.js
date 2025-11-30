@@ -1,4 +1,3 @@
-const { redirect } = require("react-router");
 const Product = require("../models/product");
 const Cart = require("../models/cart");
 const Order = require("../models/order");
@@ -72,6 +71,10 @@ exports.getIndex = (req, res, next) => {
 exports.postCart = (req, res, next) => {
   const prodId = req.body.productId;
 
+  if (!req.user) {
+    return res.status(401).render("404", { pageTitle: "User not found" });
+  }
+
   // ---------- With MongoDB -------------
   // Product.getProductById(prodId)
   //   .then((product) => {
@@ -95,11 +98,20 @@ exports.postCart = (req, res, next) => {
     })
     .then((result) => {
       res.redirect("/cart");
+    })
+    .catch((err) => {
+      console.log(err);
+      res.status(500).render("404", { pageTitle: "Error adding to cart" });
     });
 };
 
 exports.postCartDelete = (req, res, next) => {
   const prodId = req.body.productId;
+  
+  if (!req.user) {
+    return res.status(401).render("404", { pageTitle: "User not found" });
+  }
+  
   req.user
     .deleteItemFromCart(prodId)
     .then((result) => {
@@ -107,10 +119,15 @@ exports.postCartDelete = (req, res, next) => {
     })
     .catch((err) => {
       console.log(err);
+      res.status(500).render("404", { pageTitle: "Error removing from cart" });
     });
 };
 
 exports.getCart = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).render("404", { pageTitle: "User not found" });
+  }
+  
   req.user
     // .getCart()
     .populate("cart.items.productId")
@@ -123,10 +140,15 @@ exports.getCart = (req, res, next) => {
     })
     .catch((err) => {
       console.log(err);
+      res.status(500).render("404", { pageTitle: "Error loading cart" });
     });
 };
 
 exports.postOrder = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).render("404", { pageTitle: "User not found" });
+  }
+  
   req.user
     .populate("cart.items.productId")
     .then((user) => {
@@ -151,10 +173,14 @@ exports.postOrder = (req, res, next) => {
     })
     .catch((err) => {
       console.log(err);
+      res.status(500).render("404", { pageTitle: "Error creating order" });
     });
 };
 
 exports.getOrders = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).render("404", { pageTitle: "User not found" });
+  }
   
   // --------------- By Using MongoDB -------------
   // req.user
@@ -174,6 +200,7 @@ exports.getOrders = (req, res, next) => {
     })
     .catch((err) => {
       console.log(err);
+      res.status(500).render("404", { pageTitle: "Error loading orders" });
     });
 
 };

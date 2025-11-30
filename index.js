@@ -21,13 +21,28 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(bodyParser.urlencoded({ extended: false }));
 
 app.use((req, res, next) => {
-  User.findById("65aaa79a8945687d161ef472")
+  User.findOne()
     .then((user) => {
-      req.user = user;
+      if (user) {
+        req.user = user;
+      } else {
+        // If no user found, create a default user
+        const newUser = new User({
+          name: "Guest",
+          email: "guest@example.com",
+          cart: {
+            items: [],
+          },
+        });
+        return newUser.save().then((savedUser) => {
+          req.user = savedUser;
+        });
+      }
       next();
     })
     .catch((err) => {
       console.log(err);
+      next();
     });
 });
 
