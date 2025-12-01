@@ -28,7 +28,8 @@ build_container_dev:
     
     only:
       - dev
-
+    tags:
+      - project_runner
 
 deploy_container_dev:
   stage: deploy_dev
@@ -51,4 +52,5 @@ deploy_container_dev:
       -e "gitlab_registry=$CI_REGISTRY"
   only:
     - dev
-
+  tags:
+    - project_runner
