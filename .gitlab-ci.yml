@@ -13,12 +13,15 @@ build_container_dev:
     stage: build_dev
     image: docker:latest
     services:
-        - docker:latest
+        - docker:dind
     variables:
         DOCKER_DRIVER: overlay2
         DOCKER_TLS_CERTDIR: ""
+        
+        Docker_HOST: tcp://docker:2375/
     timeout: 30m
     before_script:
+        - docker info
         - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
     script:
     
@@ -33,7 +36,7 @@ build_container_dev:
 
 deploy_container_dev:
   stage: deploy_dev
-  image: ansible/ansible:latest
+  image: willhallonline/ansible:latest
   dependencies:
     - build_container_dev
   before_script:
