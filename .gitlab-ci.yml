@@ -29,7 +29,7 @@ build_container_dev:
     only:
       - dev
     tags:
-      - gitlab
+      - gitlab-org-medium
 
 deploy_container_dev:
   stage: deploy_dev
@@ -53,4 +53,4 @@ deploy_container_dev:
   only:
     - dev
   tags:
-    - gitlab
+    - gitlab-org-medium
