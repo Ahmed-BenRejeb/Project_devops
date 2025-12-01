@@ -13,17 +13,19 @@ RUN addgroup -g 1001 -S nodejs && \
 WORKDIR /app
 
 # Copy dependency files
-COPY package*.json ./
+COPY --chown=nodeuser:nodejs package*.json ./
 
 # Install ALL dependencies (including devDependencies)
-RUN npm ci --no-audit --no-fund
+RUN npm ci --only=production --no-audit --no-fund && \
+    npm cache clean --force
+COPY --chown=nodeuser:nodejs . .
+
 RUN rm -f .env .env.* && \
     rm -rf .git
 USER nodeuser
 
 
-# Copy full source
-COPY . .
+
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000/', (res) => process.exit(res.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
