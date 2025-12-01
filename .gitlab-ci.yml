@@ -13,7 +13,7 @@ build_container_dev:
     stage: build_dev
     image: docker:latest
     services:
-        - docker:dind
+        - docker:latest
     variables:
         DOCKER_DRIVER: overlay2
         DOCKER_TLS_CERTDIR: ""
