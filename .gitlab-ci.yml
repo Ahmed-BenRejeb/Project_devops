@@ -18,7 +18,6 @@ build_container_dev:
         DOCKER_DRIVER: overlay2
         DOCKER_TLS_CERTDIR: ""
         
-        DOCKER_HOST: unix:///var/run/docker.sock 
     timeout: 30m
     before_script:
         - docker info
