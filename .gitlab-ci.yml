@@ -17,10 +17,8 @@ build_container_dev:
     variables:
         DOCKER_DRIVER: overlay2
         DOCKER_TLS_CERTDIR: ""
-        
     timeout: 30m
     before_script:
-        - docker info
         - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
     script:
     
@@ -31,11 +29,11 @@ build_container_dev:
     only:
       - dev
     tags:
-      - project_runner
+      - gitlab
 
 deploy_container_dev:
   stage: deploy_dev
-  image: willhallonline/ansible:latest
+  image: ansible/ansible:latest
   dependencies:
     - build_container_dev
   before_script:
@@ -55,4 +53,4 @@ deploy_container_dev:
   only:
     - dev
   tags:
-    - project_runner
+    - gitlab
