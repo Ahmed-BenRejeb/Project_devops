@@ -32,13 +32,24 @@ deploy_container_dev:
     stage: deploy_dev
     image: alpine:latest
     before_script:
-        - apk update && apk add ansible openssh-client python3 py3-pip sshpass
-    script:
-        - export ANSIBLE_HOST_KEY_CHECKING=False
-        - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_dev deployment/deployment_dev.yml 
-          -e "gitlab_token=$CI_JOB_TOKEN" 
-          -e "gitlab_registry=$CI_REGISTRY" 
-          -e "docker_image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-dev" 
-          -e "mongo_uri=$MONGO_DB_URI"
+    - apk add --no-cache sshpass
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    # ✅ Better SSH configuration
+    - echo "Host *" > ~/.ssh/config
+    - echo "    StrictHostKeyChecking no" >> ~/.ssh/config
+    - echo "    UserKnownHostsFile=/dev/null" >> ~/.ssh/config
+    - chmod 600 ~/.ssh/config
+  script:
+    - export ANSIBLE_HOST_KEY_CHECKING=False
+    - |
+      ansible-playbook -i deployment/inventory_dev deployment/deployment_dev.yml \
+        --extra-vars "gitlab_token=$CI_JOB_TOKEN" \
+        --extra-vars "gitlab_registry=$CI_REGISTRY" \
+        --extra-vars "docker_image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-dev" \
+        --extra-vars "mongo_uri=$MONGO_DB_URI" \
+        --extra-vars "server_password=$SERVER_TEST_PASSWORD" \
+        --vault-password-file <(echo "$ANSIBLE_VAULT_PASSWORD") \
+        -v
     only:
         - dev
