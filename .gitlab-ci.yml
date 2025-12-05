@@ -29,22 +29,9 @@ build_container_dev:
 
 deploy_container_dev:
     stage: deploy_dev
-    image: quay.io/ansible/ansible-runner:latest
-    dependencies:
-        - build_container_dev
-    before_script:
-        - echo $SERVER_IP
-        - mkdir -p ~/.ssh
-        - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-        - chmod 600 ~/.ssh/id_rsa
-        - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
-        - ansible-galaxy collection install community.docker
     script:
-        - cd $CI_PROJECT_DIR 
-        - ansible-playbook -i deployment/inventory_dev deployment/deployment_dev.yml 
-          -e "docker_image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-dev"
-          -e "mongo_uri=$DEV_MONGO_URI"
-          -e "gitlab_token=$CI_JOB_TOKEN"
-          -e "gitlab_registry=$CI_REGISTRY"
+    - export ANSIBLE_HOST_KEY_CHECKING=False
+    - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_moc  deployment/deployment_moc.yml -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD"
     only:
-        - dev
+    - dev
+    
