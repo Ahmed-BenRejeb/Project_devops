@@ -17,6 +17,9 @@ build_container_dev:
     variables:
         DOCKER_DRIVER: overlay2
         DOCKER_TLS_CERTDIR: ""
+        DOCKER_HOST: tcp://docker:2376
+        DOCKER_TLS_VERIFY: 1
+        DOCKER_CERT_PATH: "/certs/client
     timeout: 30m
     before_script:
         - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
