@@ -11,7 +11,7 @@ stages:
 
 build_container_dev:
     stage: build_dev
-    image: docker:latest
+    image: docker:27.3.0-rc.1-cli-alpine3.20
     services:
         - docker:dind
     variables:
@@ -32,7 +32,6 @@ build_container_dev:
 
 deploy_container_dev:
   stage: deploy_dev
-  image: quay.io/ansible/ansible-runner:latest
   dependencies:
     - build_container_dev
   before_script:
