@@ -1,7 +1,7 @@
 [dev]
 dev ansible_host=57.131.27.199 ansible_ssh_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
-[dev_servers:vars]
+[dev:vars]
 ansible_ssh_user=ubuntu
 ansible_ssh_pass={{ lookup('env', 'SERVER_TEST_PASSWORD') }}
 ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
