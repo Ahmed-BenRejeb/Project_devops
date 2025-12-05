@@ -32,6 +32,7 @@ build_container_dev:
 
 deploy_container_dev:
   stage: deploy_dev
+  image: quay.io/ansible/ansible-runner:latest
   dependencies:
     - build_container_dev
   before_script:
