@@ -1,0 +1,35 @@
+---
+- hosts: prod
+  become: yes
+  tasks:
+    - name: Login to GitLab Registry
+      shell: echo "{{ gitlab_token }}" | docker login -u gitlab-ci-token --password-stdin {{ gitlab_registry }}
+    
+    - name: Pull Docker image
+      docker_image:
+        name: "{{ docker_image }}"
+        source: pull
+    
+    - name: Stop existing container
+      docker_container:
+        name: shopingkaro-prod
+        state: stopped
+      ignore_errors: yes
+    
+    - name: Remove existing container
+      docker_container:
+        name: shopingkaro-prod
+        state: absent
+      ignore_errors: yes
+    
+    - name: Run new container
+      docker_container:
+        name: shopingkaro-prod
+        image: "{{ docker_image }}"
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "3001:3000"
+        env:
+          NODE_ENV: production
+          MONGO_DB_URI: "{{ mongo_uri }}"
