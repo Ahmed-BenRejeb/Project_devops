@@ -32,7 +32,7 @@ deploy_container_dev:
     image: williamyeh/ansible:alpine3
     script:
     - export ANSIBLE_HOST_KEY_CHECKING=False
-    - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_moc  deployment/deployment_moc.yml -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD"
+    - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_dev  deployment/deployment_dev.yml -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD"
     only:
     - dev
     
