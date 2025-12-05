@@ -30,7 +30,7 @@ build_container_dev:
 
 deploy_container_dev:
     stage: deploy_dev
-    image: williamyeh/ansible:alpine3.20-2.14.7
+    image: williamyeh/ansible:latest
     script:
         - export ANSIBLE_HOST_KEY_CHECKING=False
         - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_dev deployment/deployment_dev.yml -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD"
