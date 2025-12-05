@@ -35,13 +35,7 @@ deploy_container_dev:
   dependencies:
     - build_container_dev
   before_script:
-    - echo "SERVER_IP is: $SERVER_IP"
-    - |
-      if [ -z "$SERVER_IP" ]; then
-        echo "ERROR: SERVER_IP variable is not set!"
-        echo "Please set SERVER_IP in GitLab CI/CD Variables"
-        exit 1
-      fi
+    - echo $SERVER_IP
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
