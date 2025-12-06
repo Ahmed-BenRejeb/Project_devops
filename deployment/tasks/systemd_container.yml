@@ -7,7 +7,7 @@
     mode: '0644'
   loop: "{{container_list}}"
   vars:
-  container_name: "{{item}}"
+    container_name: "{{item}}"
 
 - name: Reload systemd
   systemd:
