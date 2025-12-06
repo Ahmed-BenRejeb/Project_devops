@@ -6,7 +6,7 @@
       shell: echo "{{ gitlab_token }}" | docker login -u gitlab-ci-token --password-stdin {{ gitlab_registry }}
     - name: Pull Docker image
       docker_image:
-        name: "{{ image_name }}"
+        name: "{{ docker_image }}"
         source: pull
 
     
@@ -43,4 +43,3 @@
         networks:
           - name: "{{ network_name }}"
             ipv4_address: "{{ net_id }}.{{ host_id }}"
-        purge_networks: yes
