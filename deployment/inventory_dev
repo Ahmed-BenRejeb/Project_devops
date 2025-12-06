@@ -2,6 +2,7 @@
 dev ansible_host=57.131.27.199 ansible_ssh_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [dev:vars]
+c_name= {{lookup('env','CI_PROJECT_NAME')}}-dev
 ansible_ssh_user=ubuntu
 ansible_ssh_pass={{ lookup('env', 'SERVER_TEST_PASSWORD') }}
 ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
@@ -11,3 +12,16 @@ registry_url={{ lookup('env','CI_REGISTRY') }}
 registry_user={{ lookup('env','GITLAB_REGISTRY_USER') }}     
 registry_password={{ lookup('env','GITLAB_REGISTRY_PASS') }}  
 image_name={{ lookup('env','CI_REGISTRY_IMAGE') }}:{{ lookup('env','CI_COMMIT_SHORT_SHA') }}-dev
+net_id=172.31.0
+host_id=2
+container_port=3000
+branch_name=dev
+network_name=shopingkaro-dev
+image_name={{ lookup('env','CI_REGISTRY_IMAGE') }}:{{ lookup('env','CI_COMMIT_SHORT_SHA') }}-dev
+
+
+[shopingkaro-dev_network:children]
+dev
+
+[shopingkaro-dev_clean:children]
+dev
