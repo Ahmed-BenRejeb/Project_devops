@@ -10,17 +10,17 @@
         source: pull
       no_log: true
     
-    - name: Stop existing container
-      docker_container:
+    - name: Check if container exists
+      docker_container_info:
         name: shopingkaro-dev
-        state: stopped
+      register: container_info
       ignore_errors: yes
-    
-    - name: Remove existing container
+
+    - name: Stop and remove existing container if it exists
       docker_container:
         name: shopingkaro-dev
         state: absent
-      ignore_errors: yes
+      when: container_info.container is defined
     
     - name: Run new container
       docker_container:

@@ -4,11 +4,11 @@
   tasks:
     - name: Login to GitLab Registry
       shell: echo "{{ gitlab_token }}" | docker login -u gitlab-ci-token --password-stdin {{ gitlab_registry }}
-    
     - name: Pull Docker image
       docker_image:
         name: "{{ docker_image }}"
         source: pull
+      no_log: true
     
     - name: Stop existing container
       docker_container:
