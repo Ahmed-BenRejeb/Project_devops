@@ -19,6 +19,7 @@ container_port=3000
 branch_name=integ
 network_name=shopingkaro-integ
 
+
 [shopingkaro-integ_network:children]
 integ
 
