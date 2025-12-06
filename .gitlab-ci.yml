@@ -34,6 +34,7 @@ deploy_container_dev:
     before_script:
         - apk update && apk add ansible openssh-client python3 py3-pip sshpass
     script:
+        - echo "$MONGO_DB_URI"
         - export ANSIBLE_HOST_KEY_CHECKING=False
         - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_dev deployment/deployment_dev.yml 
           -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD" 
@@ -42,6 +43,6 @@ deploy_container_dev:
           -e "gitlab_token=$CI_JOB_TOKEN" 
           -e "gitlab_registry=$CI_REGISTRY" 
           -e "docker_image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-dev" 
-          -e "MONGO_DB_URI=$MONGO_DB_URI"
+          -e "mongo_uri=$MONGO_DB_URI"
     only:
         - dev
