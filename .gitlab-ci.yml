@@ -31,6 +31,7 @@ build_container_dev:
 deploy_container_dev:
     stage: deploy_dev
     image: alpine:latest
+  
     before_script:
         - apk update && apk add ansible openssh-client python3 py3-pip sshpass
     script:
