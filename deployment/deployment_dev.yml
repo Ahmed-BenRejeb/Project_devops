@@ -51,3 +51,4 @@
         networks:
           - name: "{{ network_name }}"
             ipv4_address: "{{ net_id }}.{{ host_id }}"
+
