@@ -8,24 +8,31 @@
       docker_image:
         name: "{{ docker_image }}"
         source: pull
-      no_log: true
+
     
-    - name: Stop existing container
+    - name: Check if container exists
+      docker_container_info:
+        name: "{{ c_name }}"
+      register: container_info
+      ignore_errors: yes
+
+    - name: Stop and remove existing container if it exists
       docker_container:
         name: shopingkaro-integ
-        state: stopped
-      ignore_errors: yes
-    
-    - name: Remove existing container
-      docker_container:
-        name: shopingkaro-integ
-        state: absent
-      ignore_errors: yes
-    
+        state: absent 
+      when: container_info.container is defined
+      
+    - name: Create docker network
+      docker_network:
+        name: "{{ network_name }}"
+        ipam_config:
+          - subnet: "{{ net_id }}.0/16"
+            gateway: "{{ net_id }}.1"    
+
     - name: Run new container
       docker_container:
-        name: shopingkaro-integ
-        image: "{{ docker_image }}"
+        name: "{{ c_name }}"
+        image: "{{ image_name }}"
         state: started
         restart_policy: unless-stopped
         ports:
@@ -33,3 +40,6 @@
         env:
           NODE_ENV: integration
           MONGO_DB_URI: "{{ mongo_uri }}"
+        networks:
+          - name: "{{ network_name }}"
+            ipv4_address: "{{ net_id }}.{{ host_id }}"

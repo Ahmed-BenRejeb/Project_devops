@@ -2,6 +2,8 @@
 integ ansible_host=57.131.27.199 ansible_ssh_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [integ:vars]
+c_name= {{lookup('env','CI_PROJECT_NAME')}}-shopingkaro-integ
+h_name= {{lookup('env','CI_PROJECT_NAME')}}-shopingkaro-integ
 ansible_ssh_user=ubuntu
 ansible_ssh_pass={{ lookup('env', 'SERVER_TEST_PASSWORD') }}
 ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
@@ -10,4 +12,15 @@ ansible_host_key_checking=False
 registry_url={{ lookup('env','CI_REGISTRY') }}                    
 registry_user={{ lookup('env','GITLAB_REGISTRY_USER') }}     
 registry_password={{ lookup('env','GITLAB_REGISTRY_PASS') }}  
-image_name={{ lookup('env','CI_REGISTRY_IMAGE') }}:{{ lookup('env','CI_COMMIT_SHORT_SHA') }}-dev
+image_name={{ lookup('env','CI_REGISTRY_IMAGE') }}:{{ lookup('env','CI_COMMIT_SHORT_SHA') }}-shopingkaro-integ
+net_id=172.32.0
+host_id=2
+container_port=3000
+branch_name=integ
+network_name=shopingkaro-integ
+
+[shopingkaro-integ_network:children]
+integ
+
+[shopingkaro-integ_clean:children]
+integ
