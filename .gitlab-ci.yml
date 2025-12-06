@@ -6,6 +6,8 @@ stages:
     - deploy_dev
     - build_integ
     - deploy_integ
+    - build_prod
+    - deploy_prod 
 
 #############################
 ##### DEV ENVIRONMENT ######
@@ -91,3 +93,47 @@ deploy_container_integ:
           -e "mongo_uri=$MONGO_DB_URI"
     only:
         - integ
+
+
+#############################
+##### prod ENVIRONMENT ######
+############################
+
+build_container_prod:
+    stage: build_prod
+    image: docker:27.3.0-rc.1-cli-alpine3.20
+    services:
+        - docker:latest
+    variables:
+        DOCKER_DRIVER: overlay2
+        DOCKER_TLS_CERTDIR: ""
+    timeout: 30m
+    before_script:
+        - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+    script:
+        - docker build -f dockerfile --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-prod .
+        - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-prod
+        - echo "App Image Pushed"
+    only:
+        - prod
+
+
+deploy_container_prod:
+    stage: deploy_prod
+    image: alpine:latest
+    before_script:
+        - apk update && apk add ansible openssh-client python3 py3-pip sshpass
+    script:
+        - echo "$MONGO_DB_URI"
+        - export ANSIBLE_HOST_KEY_CHECKING=False
+        - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_prod deployment/deployment_prod.yml 
+          -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD" 
+          -e "ansible_user=ubuntu"
+          -e "ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'"
+          -e "gitlab_token=$CI_JOB_TOKEN" 
+          -e "gitlab_registry=$CI_REGISTRY" 
+          -e "docker_image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-prod" 
+          -e "mongo_uri=$MONGO_DB_URI"
+    only:
+        - prod
+    when: manual
