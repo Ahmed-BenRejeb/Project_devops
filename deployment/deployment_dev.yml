@@ -28,15 +28,7 @@
         ipam_config:
           - subnet: "{{ net_id }}.0/16"
             gateway: "{{ net_id }}.1"    
-    - name: Disconnect container from all networks except bridge
-      shell: |
-        # Get all networks the container is connected to
-        for network in $(docker inspect {{ container_name }} --format='{{range .NetworkSettings.Networks}}{{.NetworkID}} {{end}}' 2>/dev/null || echo ""); do
-          if [ "$network" != "bridge" ]; then
-            docker network disconnect "$network" {{ container_name }} 2>/dev/null || true
-          fi
-        done
-      ignore_errors: yes
+
     - name: Run new container
       docker_container:
         name: "{{ c_name }}"
