@@ -8,7 +8,7 @@
       docker_image:
         name: "{{ image_name }}"
         source: pull
-      no_log: true
+
     
     - name: Check if container exists
       docker_container_info:
