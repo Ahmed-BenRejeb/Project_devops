@@ -44,7 +44,7 @@
           - name: "{{ network_name }}"
             ipv4_address: "{{ net_id }}.{{ host_id }}"
 
-          - name: Include systemd service deployment
+    - name: Include systemd service deployment
       import_tasks: ../tasks/systemd_container.yml
       vars:
           container_list:
