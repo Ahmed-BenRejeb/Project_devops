@@ -37,6 +37,7 @@ deploy_container_dev:
     image: alpine:latest
     before_script:
         - apk update && apk add ansible openssh-client python3 py3-pip sshpass
+    script:
         - export ANSIBLE_HOST_KEY_CHECKING=False
         - cd $CI_PROJECT_DIR && ansible-playbook -i deployment/inventory_dev deployment/deployment_dev.yml 
           -e "ansible_ssh_pass=$SERVER_TEST_PASSWORD" 
