@@ -2,8 +2,8 @@
 dev ansible_host=57.131.27.199 ansible_ssh_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [dev:vars]
-c_name= {{lookup('env','CI_PROJECT_NAME')}}-dev
-h_name= {{lookup('env','CI_PROJECT_NAME')}}-dev
+c_name= {{lookup('env','CI_PROJECT_NAME')}}-shopingkaro-dev
+h_name= {{lookup('env','CI_PROJECT_NAME')}}-shopingkaro-dev
 ansible_ssh_user=ubuntu
 ansible_ssh_pass={{ lookup('env', 'SERVER_TEST_PASSWORD') }}
 ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
