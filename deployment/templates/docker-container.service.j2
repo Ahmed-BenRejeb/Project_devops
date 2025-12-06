@@ -1,0 +1,13 @@
+[Unit]
+Description={{c_name}}
+After=docker.service
+Requires=docker.service
+[Service]
+Restart=always
+RestartSec=5
+ExecStart=/usr/bin/docker start -a {{c_name}}
+ExecStop=/usr/bin/docker stop -t 10 {{c_name}}
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
