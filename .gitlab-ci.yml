@@ -42,6 +42,6 @@ deploy_container_dev:
           -e "gitlab_token=$CI_JOB_TOKEN" 
           -e "gitlab_registry=$CI_REGISTRY" 
           -e "docker_image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA-shopingkaro-dev" 
-          -e "mongo_uri=$MONGO_DB_URI"
+          -e "MONGO_DB_URI=$MONGO_DB_URI"
     only:
         - dev
