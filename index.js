@@ -10,11 +10,27 @@ const User = require("./models/user");
 const mongoose = require("mongoose");
 const mongo_DB_URI = process.env.MONGO_DB_URI;
 
+const { register, collectMetrics, productsTotal } = require('./middleware/prometheus');
+const Product = require('./models/product'); 
+
 const app = express();
 const PORT = 3000;
 // app.set("view engine", "pug");
 app.set("view engine", "ejs");
 app.set("views", "views");
+
+
+app.use(collectMetrics);
+
+// ✅ Add metrics endpoint
+app.get('/metrics', async (req, res) => {
+  try {
+    res.set('Content-Type', register.contentType);
+    res.end(await register.metrics());
+  } catch (err) {
+    res.status(500).end(err);
+  }
+});
 
 // const rootDir = require("./helper/path");
 app.use(express.static(path.join(__dirname, "public")));
@@ -57,6 +73,19 @@ mongoose
   .then((result) => {
     app.listen(PORT, () => {
       console.log("Database connected");
+        const updateProductMetrics = async () => {
+        try {
+          const productCount = await Product.countDocuments();
+          productsTotal.set(productCount);
+        } catch (err) {
+          console.log('Error updating product metrics:', err);
+        }
+      };
+      setInterval(updateProductMetrics, 30000);
+      updateProductMetrics(); // Initial update
+
+
+
       User.findOne().then((user) => {
         if (!user) {
           const user = new User({
