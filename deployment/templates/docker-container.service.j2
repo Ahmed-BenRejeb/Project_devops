@@ -1,13 +1,43 @@
 [Unit]
-Description={{c_name}}
-After=docker.service
+Description=Docker Container - {{ c_name }}
 Requires=docker.service
+After=docker.service
+
 [Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/tmp
+
+# Login to registry
+ExecStartPre=/usr/bin/docker login {{ registry_url }} -u {{ registry_user }} -p {{ registry_password }}
+
+# Stop and remove existing container if exists
+ExecStartPre=-/usr/bin/docker stop {{ container_name }}
+ExecStartPre=-/usr/bin/docker rm {{ container_name }}
+
+# Pull the latest image
+ExecStartPre=/usr/bin/docker pull {{ container_image }}
+
+# Create network if not exists
+ExecStartPre=-/usr/bin/docker network create --subnet={{ net_id }}.0/16 --gateway={{ net_id }}.1 {{ network_name }}
+
+# Start the container
+ExecStart=/usr/bin/docker run -d \
+  --name {{ c_name }} \
+  --hostname {{ h_name }} \
+  --network {{ network_name }} \
+  --ip {{ net_id }}.{{ host_id }} \
+  --expose {{ container_port }} \
+  --restart always \
+  {{ image_name }}
+
+# Stop the container
+ExecStop=/usr/bin/docker stop {{ c_name }}
+ExecStop=/usr/bin/docker rm {{ c_name }}
+
+# Restart settings
 Restart=always
-RestartSec=5
-ExecStart=/usr/bin/docker start -a {{c_name}}
-ExecStop=/usr/bin/docker stop -t 10 {{c_name}}
-TimeoutStartSec=0
+RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
