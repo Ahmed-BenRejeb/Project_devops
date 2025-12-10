@@ -28,6 +28,6 @@ scrape_configs:
 
   - job_name: 'shopingkaro-prod'
     static_configs:
-      - targets: ['57.131.27.199:80']
+      - targets: ['57.131.27.199:8080']
     metrics_path: '/metrics'
     scrape_interval: 30s
