@@ -31,3 +31,5 @@ scrape_configs:
       - targets: ['57.131.27.199:8080']
     metrics_path: '/metrics'
     scrape_interval: 30s
+
+    
