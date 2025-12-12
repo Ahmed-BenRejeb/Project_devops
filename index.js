@@ -48,12 +48,6 @@ app.use((req, res, next) => {
       next();
     });
 });
-
-app.use("/admin", adminRoutes);
-
-app.use(shopRoutes);
-
-app.use(PageNotFound);
 app.get('/metrics', async (req, res) => {
   try {
     res.set('Content-Type', register.contentType);
@@ -64,6 +58,12 @@ app.get('/metrics', async (req, res) => {
     res.status(500).end('Error generating metrics');
   }
 });
+app.use("/admin", adminRoutes);
+
+app.use(shopRoutes);
+
+app.use(PageNotFound);
+
 mongoose
   .connect(mongo_DB_URI)
   .then((result) => {

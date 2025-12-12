@@ -15,19 +15,19 @@ scrape_configs:
   # Your ShopingKaro applications
   - job_name: 'shopingkaro-dev'
     static_configs:
-      - targets: ['localhost:3000']
+      - targets: ['57.131.27.199:3001']
     metrics_path: '/metrics'
     scrape_interval: 30s
 
   - job_name: 'shopingkaro-integ'
     static_configs:
-      - targets: ['localhost:3000']
+      - targets: ['57.131.27.199:3002']
     metrics_path: '/metrics'
     scrape_interval: 30s
 
   - job_name: 'shopingkaro-prod'
     static_configs:
-      - targets: ['localhost:3000']
+      - targets: ['57.131.27.199:8080']
     metrics_path: '/metrics'
     scrape_interval: 30s
 
