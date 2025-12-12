@@ -9,6 +9,7 @@ const path = require("path");
 const User = require("./models/user");
 const mongoose = require("mongoose");
 const mongo_DB_URI = process.env.MONGO_DB_URI;
+const { register, collectMetrics } = require('./middleware/prometheus');
 
 const app = express();
 const PORT = 3000;
@@ -53,7 +54,16 @@ app.use("/admin", adminRoutes);
 app.use(shopRoutes);
 
 app.use(PageNotFound);
-
+app.get('/metrics', async (req, res) => {
+  try {
+    res.set('Content-Type', register.contentType);
+    const metrics = await register.metrics();
+    res.end(metrics);
+  } catch (err) {
+    console.error('Error generating metrics:', err);
+    res.status(500).end('Error generating metrics');
+  }
+});
 mongoose
   .connect(mongo_DB_URI)
   .then((result) => {
