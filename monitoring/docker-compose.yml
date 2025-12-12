@@ -16,8 +16,8 @@ services:
       - '--web.enable-lifecycle'
       - '--web.enable-admin-api'
     networks:
-      - shopingkaro-network
       - monitoring
+      - shopingkaro-network
     restart: unless-stopped
 
   grafana:
@@ -46,10 +46,11 @@ services:
       - "3100:3100"
     volumes:
       - loki_data:/loki
+      - ./loki/loki.yml:/etc/loki/local-config.yaml
     networks:
-      - monitoring
+      - monitoring  
+      - shopingkaro-network
     restart: unless-stopped
-    
 
   promtail:
     image: grafana/promtail:2.9.0
@@ -72,6 +73,7 @@ networks:
     driver: bridge
   shopingkaro-network:
     external: true
+
 volumes:
   prometheus_data:
   grafana_data:
