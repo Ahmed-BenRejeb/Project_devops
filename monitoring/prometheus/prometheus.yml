@@ -8,27 +8,22 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:9090']
 
-  # Nginx exporter
-  - job_name: 'nginx'
-    static_configs:
-      - targets: ['nginx-exporter:9113']
-
   # Your ShopingKaro applications
   - job_name: 'shopingkaro-dev'
     static_configs:
-      - targets: ['host.docker.internal:3001']
+      - targets: ['devops_project-shopingkaro-dev:3000']
     metrics_path: '/metrics'
     scrape_interval: 30s
 
   - job_name: 'shopingkaro-integ'
     static_configs:
-      - targets: ['host.docker.internal:3002']
+      - targets: ['devops_project-shopingkaro-integ:3000']
     metrics_path: '/metrics'
     scrape_interval: 30s
 
   - job_name: 'shopingkaro-prod'
     static_configs:
-      - targets: ['host.docker.internal:8080']
+      - targets: ['devops_project-shopingkaro-prod:3000']
     metrics_path: '/metrics'
     scrape_interval: 30s
 

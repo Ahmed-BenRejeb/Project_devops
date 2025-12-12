@@ -28,7 +28,14 @@
         ipam_config:
           - subnet: "{{ net_id }}.0/16"
             gateway: "{{ net_id }}.1"    
-
+    - name: Create shared shopingkaro-network for monitoring
+      docker_network:
+        name: "shopingkaro-network"
+        ipam_config:
+          - subnet: "172.19.0.0/16"
+            gateway: "172.19.0.1"
+        state: present
+      ignore_errors: yes
     - name: Run new container
       docker_container:
         name: "{{ c_name }}"
@@ -43,6 +50,7 @@
         networks:
           - name: "{{ network_name }}"
             ipv4_address: "{{ net_id }}.{{ host_id }}"
+          - name: shopingkaro-network
         
 
     - name: Include systemd service deployment
