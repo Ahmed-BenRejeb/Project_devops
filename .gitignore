@@ -1,37 +1,109 @@
-# .gitignore
-node_modules/
-./helper/database.js
+# === SENSITIVE FILES (NEVER COMMIT) ===
+# Environment files
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+
+# SSL Certificates and Keys
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+ssl/
+certs/
+certificates/
+**/ssl/
+**/certs/
+**/certificates/
+nginx/ssl/
+*/ssl/
+*/certs/
+
+# SSH Keys
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+*.ppk
+
+# Database dumps and backups
+*.sql
+*.dump
+*.backup
+*.bak
+
+# === APPLICATION FILES ===
+# Dependencies
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
 
 # Logs
 logs/
 *.log
-npm-debug.log*
 
-# SSL Certificates (keep structure, ignore actual certs)
-nginx/ssl/*.pem
-nginx/ssl/*.key
-nginx/ssl/*.crt
-
-# Docker volumes and data
+# === DOCKER & INFRASTRUCTURE ===
+# Docker volumes and persistent data
 monitoring/grafana/data/
 monitoring/prometheus/data/
 monitoring/loki/data/
+monitoring/*/data/
+**/data/
+
+# === DEVELOPMENT FILES ===
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
 
 # Temporary files
 .tmp/
 tmp/
 temp/
+*.tmp
 
-# IDE files
-.vscode/
-.idea/
+# === BUILD AND DEPLOYMENT ===
+# Build outputs
+dist/
+build/
+out/
 
-# OS files
-.DS_Store
-Thumbs.db
+# Deployment secrets (keep examples only)
+deployment/inventory_prod
+deployment/inventory_integ
+!deployment/inventory_*.example
 
-# Backup files
-*.bak
-*.backup
+# Ansible retry files
+*.retry
+
+# === ARCHIVES ===
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# === LOCAL CONFIG ===
+# Local configuration that shouldn't be shared
+config.local.*
+settings.local.*
+local.properties
