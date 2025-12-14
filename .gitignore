@@ -2,3 +2,36 @@
 node_modules/
 ./helper/database.js
 .env
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# SSL Certificates (keep structure, ignore actual certs)
+nginx/ssl/*.pem
+nginx/ssl/*.key
+nginx/ssl/*.crt
+
+# Docker volumes and data
+monitoring/grafana/data/
+monitoring/prometheus/data/
+monitoring/loki/data/
+
+# Temporary files
+.tmp/
+tmp/
+temp/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup
