@@ -1,8 +1,7 @@
 # 🚀 ShopingKaro DevOps Project
 
-> A comprehensive DevOps implementation featuring a Node.js e-commerce platform with enterprise-grade CI/CD pipeline, containerization, monitoring, and security hardening.
+> CI/CD, configuration management, monitoring, and host hardening for a Node.js e-commerce app across Dev, Integration, and Production environments.
 
-[![DevOps](https://img.shields.io/badge/DevOps-Complete%20Pipeline-blue)](https://github.com/Ahmed-BenRejeb/devops_project)
 [![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker)](https://github.com/Ahmed-BenRejeb/devops_project)
 [![Nginx](https://img.shields.io/badge/Nginx-Reverse%20Proxy-009639?logo=nginx)](https://github.com/Ahmed-BenRejeb/devops_project)
 [![Monitoring](https://img.shields.io/badge/Monitoring-Prometheus%2BGrafana-E6522C?logo=prometheus)](https://github.com/Ahmed-BenRejeb/devops_project)
@@ -10,57 +9,55 @@
 
 ## 🎯 Project Overview
 
-This project demonstrates a complete DevOps lifecycle implementation for a Node.js e-commerce application, featuring automated CI/CD pipelines, comprehensive monitoring stack, and production-ready infrastructure with security hardening.
+A Node.js / Express / MongoDB shop is built into a Docker image by GitLab CI and deployed by Ansible to three environments, each running as a container behind a shared Nginx reverse proxy, with Prometheus, Grafana, and Loki for metrics and logs.
 
 ### 🏗️ Architecture
-┌─────────────────┐ ┌──────────────────┐ ┌─────────────────┐
-│ Developer │───▶│ GitLab CI/CD │───▶│ Production │
-│ Workstation │ │ Pipeline │ │ Environment │
-└─────────────────┘ └──────────────────┘ └─────────────────┘
-│ │
-┌────────┴────────┐ │
-│ │ │
-┌───▼───┐ ┌───▼────┐ │
-│ Dev │ │ Staging │ │
-│ Env │ │ Env │ │
-└───────┘ └────────┘ │
-│
-┌─────────────── Monitoring Stack ──────────▼──────────┐
-│ │
-┌───────▼────────┐ ┌──────────────┐ ┌─────────────┐ ┌───────────┐
-│ Prometheus │ │ Grafana │ │ Loki │ │ Promtail │
-│ (Metrics) │ │ (Dashboard) │ │ (Logs) │ │ (Shipper) │
-└────────────────┘ └──────────────┘ └─────────────┘ └───────────┘
 
-## ✨ Key Features
+```
+ git push (dev / integ / prod branch)
+            │
+            ▼
+   GitLab CI ── build image ──▶ GitLab Container Registry
+            │
+            └── Ansible deploy ──▶ server
+                                     ├── shopingkaro-dev    (systemd container)
+                                     ├── shopingkaro-integ  (container)
+                                     ├── shopingkaro-prod   (systemd container, manual approval)
+                                     ├── Nginx reverse proxy (TLS, security headers, rate limiting)
+                                     └── Prometheus · Grafana · Loki · Promtail · nginx-exporter
+```
 
-### 🚀 Complete CI/CD Pipeline
-- **Multi-environment deployments** across Dev, Integration, and Production
-- **Automated builds** with Docker containerization
-- **Infrastructure as Code** using Ansible playbooks
-- **Manual approval gates** for production deployments
+## ✨ What's Implemented
 
-### 📊 Comprehensive Monitoring Stack
-- **Prometheus** for metrics collection and alerting
-- **Grafana** for visualization and dashboards
-- **Loki** for centralized log aggregation
-- **Promtail** for log shipping and processing
+### 🚀 CI/CD (`.gitlab-ci.yml`)
+- One **build** and one **deploy** job per environment, triggered by the `dev`, `integ`, and `prod` branches
+- Images tagged with the commit SHA and pushed to the GitLab Container Registry
+- **Manual approval** required for the production deploy
 
-### 🐳 Containerized Infrastructure
-- **Docker & Docker Compose** for container orchestration
-- **Nginx reverse proxy** in containers with SSL termination
-- **Multi-environment networking** with isolated Docker networks
-- **Health checks** and auto-restart policies
+### 🤖 Ansible (`deployment/`)
+- Separate playbook and inventory per environment
+- Pulls the new image, replaces the running container, and creates per-environment Docker networks
+- Dev and Prod containers run as **systemd services** generated from a Jinja2 template (`templates/docker-container.service.j2`)
 
-### 🔒 Enterprise Security
-- **SSL/TLS encryption** with Let's Encrypt certificates
-- **Security hardening** achieving 85%+ security score
-- **Network isolation** and firewall configurations
+### 🐳 Docker (`dockerfile`)
+- Runs as a **non-root user** (`nodeuser`, UID 1001)
+- Container `HEALTHCHECK`
 
-### 🤖 Automation & Orchestration
-- **Ansible automation** for deployment and configuration management
-- **Systemd integration** for service management
-- **Automated monitoring** setup and configuration
+### 🌐 Nginx (`nginx/`)
+- One upstream per environment, HTTP → HTTPS redirect, Let's Encrypt certificates
+- Security headers: HSTS, Content-Security-Policy, Referrer-Policy, Permissions-Policy, X-Frame-Options, X-Content-Type-Options, X-XSS-Protection
+- **Rate limiting**: 10 req/s general, 5 req/s for the API
+- `/health` endpoint and `stub_status` for the Prometheus nginx exporter
+
+### 📊 Monitoring (`monitoring/`)
+- **Prometheus** scrapes the three app environments and Nginx
+- **4 custom app metrics** from `middleware/prometheus.js`: `http_requests_total`, `http_request_duration_seconds`, `active_users_total`, `products_total`
+- **Grafana** with provisioned Prometheus and Loki data sources and a dashboard
+- **Loki + Promtail** for centralized logs
+
+### 🔒 Host Hardening
+- UFW firewall and Fail2Ban on the server
+- Lynis hardening index: **85**
 
 ## 🛠️ Technology Stack
 
@@ -68,149 +65,56 @@ This project demonstrates a complete DevOps lifecycle implementation for a Node.
 |----------|-------------|
 | **Application** | Node.js, Express.js, MongoDB |
 | **Containerization** | Docker, Docker Compose |
-| **Web Server** | Nginx (Containerized Reverse Proxy) |
+| **Web Server** | Nginx (containerized reverse proxy) |
 | **CI/CD** | GitLab CI/CD, Ansible |
-| **Monitoring** | Prometheus, Grafana, Loki, Promtail |
-| **Security** | Let's Encrypt SSL, fail2ban, UFW firewall |
+| **Monitoring** | Prometheus, Grafana, Loki, Promtail, nginx-prometheus-exporter |
+| **Security** | Let's Encrypt, UFW, Fail2Ban, Lynis |
 | **Infrastructure** | Ubuntu Server, systemd |
 
 ## 📁 Project Structure
 
-├── 📱 Application Files
-│ ├── index.js # Main application entry point
-│ ├── package.json # Node.js dependencies
-│ ├── dockerfile # Multi-stage Docker build
-│ └── middleware/ # Prometheus metrics middleware
-│
-├── 🌐 Nginx Configuration
-│ ├── docker-compose.yml # Nginx container orchestration
-│ ├── conf.d/
-│ │ ├── default.conf # Multi-environment routing
-│ │ └── status.conf # Nginx status endpoint
-│ └── ssl/ # SSL certificates location
-│
-├── 📊 Monitoring Stack
-│ ├── docker-compose.yml # Complete monitoring setup
-│ ├── prometheus/
-│ │ └── prometheus.yml # Metrics collection config
-│ ├── grafana/
-│ │ └── provisioning/ # Automated dashboard setup
-│ ├── loki/
-│ │ └── loki.yml # Log aggregation config
-│ └── promtail/
-│ └── promtail.yml # Log shipping configuration
-│
-├── 🚀 Deployment Automation
-│ ├── deployment_dev.yml # Development environment
-│ ├── deployment_integ.yml # Integration environment
-│ ├── deployment_prod.yml # Production environment
-│ ├── inventory_dev # Dev environment hosts
-│ ├── inventory_integ # Integration hosts
-│ ├── inventory_prod # Production hosts
-│ ├── tasks/ # Reusable Ansible tasks
-│ └── templates/ # Systemd service templates
-│
-└── 🔧 CI/CD Pipeline
-├── .gitlab-ci.yml # Complete CI/CD pipeline
-└── .env.docker # Environment configuration
-
-## 🚀 Features Deep Dive
-
-### 🐳 Docker Implementation
-- **Multi-stage builds** for optimized container images
-- **Non-root user** implementation for security
-- **Health checks** for container monitoring
-- **Resource limits** and security constraints
-- **Network isolation** between environments
-
-### 🔄 CI/CD Pipeline
-- **Automated testing** and building on code push
-- **Multi-environment promotion** (Dev → Integration → Prod)
-- **Container registry integration** with GitLab Registry
-- **Rollback capabilities** and deployment verification
-- **Manual approval** for production deployments
-
-### 📊 Monitoring Implementation
-- **Application metrics** exposed via custom Prometheus middleware
-- **Infrastructure monitoring** with node-exporter
-- **Log aggregation** from all containers and system logs
-- **Custom Grafana dashboards** for different environments
-- **Alerting rules** for critical system events
-
-### 🌐 Nginx Configuration
-- **SSL termination** with automatic certificate renewal
-- **Load balancing** across multiple application instances
-- **Security headers** implementation
-- **Rate limiting** and DDoS protection
-- **Health check endpoints** for monitoring
-
-### 🤖 Ansible Automation
-- **Environment-specific** deployment playbooks
-- **Idempotent operations** ensuring consistent deployments
-- **Secret management** for sensitive configurations
-- **Service integration** with systemd
-- **Network configuration** automation
-
-## 📈 Monitoring & Observability
-
-### Grafana Dashboards
-- **Application Performance**: Response times, throughput, error rates
-- **Infrastructure Health**: CPU, Memory, Disk, Network usage  
-- **Container Metrics**: Docker container health and resource usage
-- **Nginx Analytics**: Request patterns, response codes, performance
-
-### Prometheus Metrics
-- **Custom application metrics** for business logic monitoring
-- **Infrastructure metrics** via node-exporter
-- **Container metrics** via cAdvisor
-- **Nginx metrics** via nginx-exporter
-
-### Centralized Logging
-- **Application logs** from all environments
-- **Infrastructure logs** (system, kernel, auth)
-- **Container logs** with automatic parsing
-- **Search and filtering** capabilities in Grafana
+```
+├── index.js, routes/, controllers/, models/, views/   # Node.js app
+├── middleware/prometheus.js                          # Custom Prometheus metrics
+├── dockerfile                                        # App image (non-root, healthcheck)
+├── .gitlab-ci.yml                                    # Build + deploy per environment
+├── deployment/
+│   ├── deployment_{dev,integ,prod}.yml               # Ansible playbooks
+│   ├── inventory_{dev,integ,prod}                    # Hosts per environment
+│   ├── tasks/systemd_container.yml                   # Reusable systemd task
+│   └── templates/docker-container.service.j2         # systemd unit template
+├── nginx/
+│   ├── docker-compose.yml                            # Nginx + nginx exporter
+│   └── conf.d/{default,status}.conf                  # Routing, TLS, headers, rate limits
+└── monitoring/
+    ├── docker-compose.yml                            # Prometheus, Grafana, Loki, Promtail
+    ├── prometheus/prometheus.yml
+    ├── loki/loki.yml
+    ├── promtail/promtail.yml
+    └── grafana/provisioning/                         # Data sources + dashboard
+```
 
 ## 🚀 Quick Start
 
-### Prerequisites
-```bash
-# Required tools
-- Docker & Docker Compose
-- Ansible
-- GitLab account (for CI/CD)
-- Ubuntu Server 20.04+
+**Prerequisites:** Docker & Docker Compose, Ansible, an Ubuntu server, a GitLab project.
 
+1. In GitLab CI/CD variables, set `MONGO_DB_URI` and `SERVER_TEST_PASSWORD` (SSH password used by Ansible).
+2. Put your TLS certificates in `nginx/ssl/` (`fullchain.pem`, `privkey.pem`).
+3. Start the proxy and monitoring stack on the server:
+   ```bash
+   docker compose -f nginx/docker-compose.yml up -d
+   docker compose -f monitoring/docker-compose.yml up -d
+   ```
+4. Push to `dev`, `integ`, or `prod` to build and deploy that environment (production waits for manual approval in GitLab).
 
-🌟 Key Achievements
-✅ Complete CI/CD Pipeline with multi-environment promotion
-✅ Enterprise-grade monitoring with 15+ custom metrics
-✅ Security hardening achieving 85%+ security score
-✅ Zero-downtime deployments with health checks
-✅ Centralized logging with 10GB+ daily log processing
-✅ Container orchestration with 99.9%+ uptime
-✅ Infrastructure automation reducing deployment time by 90%
-📊 Performance Metrics
-Metric	Achievement
-Deployment Time	< 3 minutes (automated)
-Application Response Time	< 200ms average
-System Uptime	99.9%+
-Security Score	85%+ (Lynis audit)
-Container Startup Time	< 30 seconds
-Log Processing	Real-time with <1s latency
-🔮 Future Enhancements
- Kubernetes migration for advanced orchestration
- Terraform integration for infrastructure provisioning
- Advanced security scanning in CI/CD pipeline
- Multi-region deployment for high availability
- Machine learning for predictive monitoring
- Service mesh implementation with Istio
-📞 Connect With Me
-LinkedIn: Ahmed Ben Rejeb
-GitHub: Ahmed-BenRejeb
-Email: benrejebahmed00@gmail.com
-⭐ Star this repository if you found it helpful!
+## 🔮 Future Enhancements
+- Automated tests and image scanning stages in CI
+- Rolling or blue-green deploys (the current playbook replaces the container in place)
+- Alerting rules in Prometheus
+- Automatic certificate renewal
+- Terraform for server provisioning
 
-This project demonstrates comprehensive DevOps skills including containerization, orchestration, monitoring, CI/CD automation, and infrastructure security. Perfect for showcasing modern DevOps practices and cloud-native application deployment.
-
-
+## 📞 Connect With Me
+- LinkedIn: Ahmed Ben Rejeb
+- GitHub: Ahmed-BenRejeb
+- Email: benrejebahmed00@gmail.com
